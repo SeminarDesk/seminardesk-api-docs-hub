@@ -10,12 +10,12 @@ permissions:
   pages: write
   id-token: write
 
+# Upload and deploy run in separate jobs: deploy-pages looks the artifact up by
+# name, and an artifact finalized a moment earlier in the same job is not always
+# listed yet (https://github.com/actions/deploy-pages/issues/451).
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,6 +28,13 @@ jobs:
         with:
           path: '.'
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4 
+        uses: actions/deploy-pages@v4
